@@ -7,6 +7,6 @@ Project page for "Planning with the Views" (arXiv:2605.29563): ViewAgent, view p
 - Code: https://github.com/mll-lab-nu/ViewAgent
 - Dataset: https://huggingface.co/datasets/MLL-Lab/viewsuite
 - Models: https://huggingface.co/collections/MLL-Lab/viewagent-models
-- Lab: MLL Lab, Northwestern University (PI: [Manling Li](https://limanling.github.io/))
+- Lab: MLL Lab, Northwestern University (PI: [Manling Li](https://manlingli.com/))
 
 Built with [Astro](https://astro.build/); deployed to GitHub Pages via the workflow in `.github/workflows/deploy.yml`.
