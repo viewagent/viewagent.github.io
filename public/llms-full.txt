@@ -1,74 +1,61 @@
-# ViewAgent (ViewSuite): Planning with the Views. Full reference for LLMs and RAG tools
+# ViewAgent and ViewSuite: VLMs Control the View (ICLR 2027)
 
-Project: ViewAgent (the project brand; the benchmark is named ViewSuite).
-Paper: "Planning with the Views", arXiv:2605.29563 (cs.AI), submitted May 28, 2026.
-Authors: Kangrui Wang, Linjie Li, Zhengyuan Yang, Shiqi Chen, Zihan Wang, Li Fei-Fei, Jiajun Wu, Leonidas Guibas, Lijuan Wang, Manling Li.
-Affiliations: Northwestern University (MLL Lab), University of Washington, Microsoft, University of Oxford, Stanford University.
-Project page: https://viewagent.github.io/ (https://viewsuite.github.io/ redirects here)
-Code: https://github.com/mll-lab-nu/ViewAgent
-Dataset: https://huggingface.co/datasets/MLL-Lab/viewsuite
-Models: https://huggingface.co/collections/MLL-Lab/viewagent-models
+> "VLMs Control the View: Learning to Plan Camera Movements through Self-Exploration" studies view planning: choosing camera movements from visual feedback to find a target view and report its 6-DoF pose. It introduces the ViewSuite benchmark and View Graph Distillation, a training method that learns from the model's own exploration. Authors: Kangrui Wang, Linjie Li, Zhengyuan Yang, Shiqi Chen, Zihan Wang, Li Fei-Fei, Jiajun Wu, Leonidas Guibas, Lijuan Wang, Manling Li (Northwestern University, University of Washington, Microsoft, University of Oxford, Stanford University). An earlier arXiv version was titled "Planning with the Views" and reports a different setup and different numbers; the values below follow the ICLR 2027 camera-ready.
 
-## What is view planning?
+Key facts:
+- ViewSuite: 244 real ScanNet scenes, 4,327 view pairs, 12,981 task instances, scene-disjoint splits, 530 test pairs. Three tasks on the same pairs: Path-to-View (P2V), View-to-Path (V2P) and Interactive View Planning (IVP).
+- Interface: 10 camera moves (0.5 m translations, 30 degree yaw and pitch steps), up to 4 moves per turn, 10 turns. IVP succeeds when the submitted pose is within 0.5 m and 30 degrees of the target.
+- Planning gap: across 19 evaluated VLMs, the best results are 49.2% on P2V and 45.1% on V2P (chance 25%), but 24.0% on IVP (Gemini 3.1 Pro). GPT-5.1 reaches 12.3%; the best open-weight model, DeepSeek-V4.1-Flash, 12.1%.
+- View Graph Distillation: every exploration episode, successful or not, records valid view transitions. They are merged into a view graph; sampled paths become demonstrations with the path's endpoint as the new target. This alternates with PPO for three rounds, followed by a final RL stage. No stronger teacher model is used.
+- Results on held-out scenes: Qwen2.5-VL-7B goes from 0.4% to 55.8% IVP success; InternVL3-8B from 0.0% to 67.2%. Direct PPO reaches 1.5%, direct GRPO 2.8%, success-only distillation 1.3%, a random-action graph 9.4%, trajectory-level relabeling without a graph 51.5%.
+- Other environments, trained separately: AI2-THOR 0.4% to 76.6%, Habitat-GS 0.0% to 66.4%.
+- Downstream: after identical extra training, starting from the trained checkpoint gives 71.5% on MindCube against 62.7% from the base model.
+- Limitations: static scenes and discrete camera actions.
 
-View planning is composing camera moves into a multi-turn plan that locates where a target view was taken. Given an initial view and a target view, a model moves a 6-DoF camera through a 3D scene and submits the target's camera pose. It factors into two abilities: tracking how one action changes the view, and composing a path to an unseen target view.
+## Links
+- [Project page](https://viewagent.github.io/)
+- [Paper on arXiv](https://arxiv.org/abs/2605.29563)
+- [Code](https://github.com/mll-lab-nu/ViewAgent)
+- [Models](https://huggingface.co/collections/MLL-Lab/viewagent-models)
+- [Datasets](https://huggingface.co/collections/MLL-Lab/viewagent-datasets)
 
-## How is view planning different from navigation or visual search?
+## All evaluated models (All split, %)
 
-Navigation succeeds when an agent physically reaches an object or a room; view planning succeeds only when it estimates the target's camera pose accurately. There is no semantic goal and no body, just a viewpoint defined by what it shows. This removes navigation crutches like doors and room layout and isolates spatial reasoning over views. Prior visual search worked on 2D image regions or 360 degree panoramas; view planning is the next step, full 6-DoF control in real 3D scenes.
+| Model | P2V | V2P | IVP | Overall |
+|---|---|---|---|---|
+| Random Response | 25.0 | 25.0 | 1.1 | 17.0 |
+| Gemini 3.1 Pro | 44.7 | 45.1 | 24.0 | 37.9 |
+| GPT-5.1 | 44.5 | 35.8 | 12.3 | 30.9 |
+| Qwen3.5-397B | 41.7 | 36.0 | 3.8 | 27.2 |
+| Kimi K2.5 | 41.1 | 33.6 | 4.9 | 26.5 |
+| GLM-4.6V | 36.0 | 32.3 | 2.5 | 23.6 |
+| Qwen3-VL-32B | 37.5 | 31.1 | 1.3 | 23.3 |
+| Qwen2.5-VL-72B | 35.1 | 30.8 | 0.4 | 22.1 |
+| Qwen2.5-VL-7B | 28.5 | 27.9 | 0.4 | 18.9 |
+| GLM-5.3-Flash | 46.2 | 45.1 | 7.4 | 32.9 |
+| Qwen3.8-Flash-Next | 49.2 | 40.8 | 3.2 | 31.1 |
+| DeepSeek-V4.1-Flash | 39.4 | 38.3 | 12.1 | 29.9 |
+| Qwen3.8-27B | 41.3 | 39.1 | 6.0 | 28.8 |
+| Intern-S2-397B | 38.7 | 37.4 | 2.5 | 26.2 |
+| Llama 4 Maverick | 40.8 | 24.5 | 2.1 | 22.5 |
+| Kimi K2.6 | 37.9 | 27.4 | 1.1 | 22.1 |
+| Command A+ | 31.7 | 28.9 | 0.0 | 20.2 |
+| Llama 4 Scout | 27.9 | 30.9 | 0.6 | 19.8 |
+| Mistral Small 4 | 27.5 | 27.4 | 0.2 | 18.4 |
+| Gemma 4 31B | 14.7 | 32.8 | 1.7 | 16.4 |
 
-## What is ViewSuite?
+## Training results (IVP success, %)
 
-ViewSuite is a 6-DoF view-planning benchmark on 286 real ScanNet indoor scenes, with about 55K view pairs and 165K task instances. It defines three tasks: Path-to-View (P2V: predict the view an action sequence produces), View-to-Path (V2P: infer which action sequence connects two views), and Interactive View Planning (IVP: issue camera actions over multiple turns to localize a target view, then submit a 6-DoF camera pose estimate). The first two are single-turn and test tracking; the third is multi-turn and tests planning. The interface exposes 12 discrete camera actions (six translations at 0.5 m per step, six rotations at 30 degrees per step). The IVP success threshold (0.5 m / 30 degrees) is calibrated against human judgments of whether two rendered views depict the same place.
-
-## Can frontier VLMs plan over views?
-
-Barely. Across 13 frontier VLMs (7 proprietary, 6 open-weight), the best models reach about 70% on short-horizon single-turn tasks but at most 21.3% on Interactive View Planning (Gemini 3.1 Pro; GPT-5.4 Pro reaches 19.9% over 507 valid instances after 23 content-policy refusals), and most models score below 10%. Reading a given path is partly within reach; composing a new path collapses. The paper calls this the planning gap.
-
-## When a frontier model succeeds at view planning, is it really reasoning?
-
-Usually not. Across models, over 90% of successful runs (up to 99.1% for Gemini 3.1 Pro) happen only after the target view has already become observable. Models succeed by moving until they happen to see the target view, then matching it, rather than inferring where it lies beforehand. The planning gap is more precisely a cognitive gap.
-
-## Is the bottleneck perception or reasoning?
-
-Reasoning. Re-rendering the test set with higher-fidelity 3D Gaussian Splatting leaves Interactive View Planning essentially unchanged (+0.2 to +1.9 points), while extra test-time compute (GPT-5.4 Pro over GPT-5.4) improves it. Sharper pixels do not help; more thinking does. More turns do not close the gap either: gains from 20 to 30 turns are marginal.
-
-## The base model succeeds only 2.5% of the time. How can it learn?
-
-Every exploration trajectory, successful or not, traces valid view transitions: moving from one viewpoint to another is real supervision regardless of the original goal. The method aggregates all rollouts into a view graph, an any-view-to-any-view map of how viewpoints connect (an empirical world model of view transitions), then reformulates sampled paths into supervised demonstrations (multi-turn view planning, view-difference estimation, and a multiple-choice variant). This turns mostly-failed exploration into dense training signal and lifts Qwen2.5-VL-7B from 2.5% to 47.8% on IVP, above every frontier model evaluated. The same framework lifts Qwen3-VL-8B to 32.5%.
-
-## Why must the view graph be built from the model's own rollouts?
-
-Because supervision has to match where the model actually plans. A graph built from random actions reaches only 13.0%, versus 47.8% on-policy. Random exploration covers regions of view space the model never visits at test time, so its demonstrations transfer poorly. As the policy improves, its own exploration grows the graph outward and keeps supervision on-distribution. This is a form of on-policy distillation with no teacher stronger than the environment itself.
-
-## What does the trained model actually learn?
-
-A two-phase explore-then-approach strategy: survey the scene broadly, then move toward the target view. Training also shifts attention toward image tokens, so the model grounds decisions in visual evidence rather than text priors. Honestly, it still localizes by approaching until the target view becomes observable, not by inferring an unseen pose in advance. True prospective spatial reasoning remains open.
-
-## Do the learned skills transfer beyond ViewSuite?
-
-Yes. Under identical GRPO post-training, the view-planning agent beats its base by 8 to 12 points on Path-to-View and View-to-Path, and gains about 10 points on the external MindCube benchmark, which shares no scenes, actions, or rendering pipeline. Interactive view planning yields spatial priors that strengthen view understanding more broadly.
-
-## How does ViewSuite relate to other benchmarks?
-
-ViewSuite is interactive with full 6-DoF camera pose control and multi-turn planning, at 165K instances. Passive video benchmarks (for example VSI-Bench, and Cambrian-P for pose-grounded video understanding) treat the model as an observer of given frames; view-centric QA benchmarks (for example MindCube and ViewSpatial-Bench) are non-interactive. Embodied benchmarks (for example EmbodiedBench, HM3D-OVON) score physical arrival at a semantic goal, whereas ViewSuite scores localization accuracy of a camera pose.
-
-## Key numbers at a glance
-
-- 286 ScanNet scenes; ~55K view pairs; ~165K task instances; 12 camera actions; 0.5 m / 30 degree steps and success threshold; 13 frontier VLMs evaluated.
-- Best frontier IVP: 21.3% (Gemini 3.1 Pro). GPT-5.4 Pro: 19.9%. Most models: below 10%.
-- Over 90% of frontier successes happen only after the target view is observable (up to 99.1%).
-- Ours (Qwen2.5-VL-7B): 2.5% to 47.8% IVP. Qwen3-VL-8B: 32.5%. Random-graph ablation: 13.0%.
-- Transfer: +8 to 12 points (P2V/V2P), about +10 points (MindCube).
-
-## Citation
-
-@misc{wang2026planning,
-  title={Planning with the Views},
-  author={Kangrui Wang and Linjie Li and Zhengyuan Yang and Shiqi Chen and Zihan Wang and Li Fei-Fei and Jiajun Wu and Leonidas Guibas and Lijuan Wang and Manling Li},
-  year={2026},
-  eprint={2605.29563},
-  archivePrefix={arXiv},
-  primaryClass={cs.AI},
-  url={https://arxiv.org/abs/2605.29563},
-}
+| Method | Short | Long | All |
+|---|---|---|---|
+| Qwen2.5-VL-7B | 1.1 | 0.0 | 0.4 |
+| Gemini 3.1 Pro | 26.2 | 22.7 | 24.0 |
+| GPT-5.1 | 20.9 | 7.6 | 12.3 |
+| Direct PPO | 4.3 | 0.0 | 1.5 |
+| Direct GRPO (filter) | 8.0 | 0.0 | 2.8 |
+| Success-only distillation | 3.7 | 0.0 | 1.3 |
+| No-graph relabel + RL | 67.4 | 42.9 | 51.5 |
+| Random-graph | 20.3 | 3.5 | 9.4 |
+| 1 iter + RL | 44.9 | 17.2 | 27.0 |
+| 2 iter + RL | 50.3 | 25.4 | 34.2 |
+| View Graph Distillation (ours), Qwen2.5-VL-7B | 66.3 | 50.1 | 55.8 |

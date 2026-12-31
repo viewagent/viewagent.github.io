@@ -1,42 +1,21 @@
-# ViewAgent (ViewSuite): Planning with the Views
+# ViewAgent and ViewSuite: VLMs Control the View (ICLR 2027)
 
-> ViewAgent is a research project on view planning: training vision-language model (VLM) agents to plan camera views in 3D scenes. Its benchmark, ViewSuite, gives a multi-turn VLM agent full 6-DoF camera pose control in real ScanNet scenes and scores whether the agent can localize where a target view was taken. Paper: "Planning with the Views" (arXiv:2605.29563), by Kangrui Wang, Linjie Li, Zhengyuan Yang, Shiqi Chen, Zihan Wang, Li Fei-Fei, Jiajun Wu, Leonidas Guibas, Lijuan Wang, and Manling Li (MLL Lab, Northwestern University, with UW, Microsoft, Oxford, and Stanford).
+> "VLMs Control the View: Learning to Plan Camera Movements through Self-Exploration" studies view planning: choosing camera movements from visual feedback to find a target view and report its 6-DoF pose. It introduces the ViewSuite benchmark and View Graph Distillation, a training method that learns from the model's own exploration. Authors: Kangrui Wang, Linjie Li, Zhengyuan Yang, Shiqi Chen, Zihan Wang, Li Fei-Fei, Jiajun Wu, Leonidas Guibas, Lijuan Wang, Manling Li (Northwestern University, University of Washington, Microsoft, University of Oxford, Stanford University). An earlier arXiv version was titled "Planning with the Views" and reports a different setup and different numbers; the values below follow the ICLR 2027 camera-ready.
 
 Key facts:
-- View planning factors into two coupled abilities: tracking how camera actions change the view, and composing camera actions into a multi-turn plan that localizes an unseen target view.
-- Positioning: view planning is an active perception task for vision-language foundation models and a core skill for embodied agents; the agent chooses where to look next (camera control), separately from where to go (navigation).
-- ViewSuite benchmark: 286 real ScanNet indoor scenes, about 55K view pairs and 165K task instances, three tasks: Path-to-View (P2V), View-to-Path (V2P), and Interactive View Planning (IVP). The interface exposes 12 discrete 6-DoF camera actions (0.5 m translation steps, 30 degree rotation steps); the success threshold (0.5 m / 30 degrees) is calibrated against human judgments.
-- The planning gap: across 13 frontier VLMs, the best models exceed 70% on short-horizon P2V/V2P but reach at most 21.3% on IVP (Gemini 3.1 Pro; GPT-5.4 Pro reaches 19.9%), and most models score below 10%.
-- The cognitive gap: over 90% of successful IVP runs (up to 99.1%) occur only after the target view becomes observable. Frontier VLMs mostly succeed by view matching, not by mentally localizing an unseen viewpoint.
-- The bottleneck is reasoning, not perception: higher-fidelity Gaussian Splatting rendering leaves IVP essentially unchanged, while more test-time compute helps.
-- Method: self-exploration with view graph distillation. Every trajectory, successful or not, traces valid view transitions; aggregating them into a view graph (an empirical world model of view transitions) and distilling sampled paths into supervised demonstrations is a form of on-policy distillation with no teacher stronger than the environment. It lifts Qwen2.5-VL-7B from 2.5% to 47.8% on IVP, above every frontier model evaluated; building the graph from random actions instead of on-policy rollouts reaches only 13.0%.
-- Transfer: under identical post-training, the trained agent beats its base by 8 to 12 points on P2V/V2P and by about 10 points on the external MindCube benchmark.
+- ViewSuite: 244 real ScanNet scenes, 4,327 view pairs, 12,981 task instances, scene-disjoint splits, 530 test pairs. Three tasks on the same pairs: Path-to-View (P2V), View-to-Path (V2P) and Interactive View Planning (IVP).
+- Interface: 10 camera moves (0.5 m translations, 30 degree yaw and pitch steps), up to 4 moves per turn, 10 turns. IVP succeeds when the submitted pose is within 0.5 m and 30 degrees of the target.
+- Planning gap: across 19 evaluated VLMs, the best results are 49.2% on P2V and 45.1% on V2P (chance 25%), but 24.0% on IVP (Gemini 3.1 Pro). GPT-5.1 reaches 12.3%; the best open-weight model, DeepSeek-V4.1-Flash, 12.1%.
+- View Graph Distillation: every exploration episode, successful or not, records valid view transitions. They are merged into a view graph; sampled paths become demonstrations with the path's endpoint as the new target. This alternates with PPO for three rounds, followed by a final RL stage. No stronger teacher model is used.
+- Results on held-out scenes: Qwen2.5-VL-7B goes from 0.4% to 55.8% IVP success; InternVL3-8B from 0.0% to 67.2%. Direct PPO reaches 1.5%, direct GRPO 2.8%, success-only distillation 1.3%, a random-action graph 9.4%, trajectory-level relabeling without a graph 51.5%.
+- Other environments, trained separately: AI2-THOR 0.4% to 76.6%, Habitat-GS 0.0% to 66.4%.
+- Downstream: after identical extra training, starting from the trained checkpoint gives 71.5% on MindCube against 62.7% from the base model.
+- Limitations: static scenes and discrete camera actions.
 
 ## Links
-- [Paper on arXiv (abs)](https://arxiv.org/abs/2605.29563)
-- [Paper PDF](https://arxiv.org/pdf/2605.29563)
 - [Project page](https://viewagent.github.io/)
-- [Code on GitHub](https://github.com/mll-lab-nu/ViewAgent)
-- [Dataset on Hugging Face](https://huggingface.co/datasets/MLL-Lab/viewsuite)
-- [Models on Hugging Face](https://huggingface.co/collections/MLL-Lab/viewagent-models)
-- [TL;DR thread on X](https://x.com/ManlingLi_/status/2067697152722415623)
-
-## Related benchmarks
-ViewSuite is interactive with full 6-DoF camera pose control, unlike passive video benchmarks such as VSI-Bench and Cambrian-P (pose-grounded video understanding), or view-centric QA such as MindCube and ViewSpatial-Bench.
-
-## Related projects
-- [VAGEN](https://vagen-ai.github.io/) (NeurIPS 2025, arXiv:2510.16907): a sibling MLL Lab framework that reinforces world model reasoning in multi-turn VLM agents through RL rewards. ViewAgent distills an external, empirical world model (the view graph) into the agent; VAGEN rewards the agent's internal world model reasoning.
-
-## Citation
-@misc{wang2026planning,
-  title={Planning with the Views},
-  author={Kangrui Wang and Linjie Li and Zhengyuan Yang and Shiqi Chen and Zihan Wang and Li Fei-Fei and Jiajun Wu and Leonidas Guibas and Lijuan Wang and Manling Li},
-  year={2026},
-  eprint={2605.29563},
-  archivePrefix={arXiv},
-  primaryClass={cs.AI},
-  url={https://arxiv.org/abs/2605.29563},
-}
-
-## More detail
-- [Full FAQ and extended summary](https://viewagent.github.io/llms-full.txt)
+- [Paper on arXiv](https://arxiv.org/abs/2605.29563)
+- [Code](https://github.com/mll-lab-nu/ViewAgent)
+- [Models](https://huggingface.co/collections/MLL-Lab/viewagent-models)
+- [Datasets](https://huggingface.co/collections/MLL-Lab/viewagent-datasets)
+- [All results as tables](https://viewagent.github.io/llms-full.txt)

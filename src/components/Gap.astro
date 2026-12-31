@@ -1,0 +1,77 @@
+---
+import P from '../data/paper.json';
+const all=P.main.filter(m=>m.name!=='Random Response').sort((a,b)=>b.ivp[2]!-a.ivp[2]!);
+const tr={name:'Qwen2.5-VL-7B, trained by us',p2v:[null,null,27.0],v2p:[null,null,33.0],ivp:P.train.at(-1)!.v};
+const X=(v:number)=>v/60*100;
+const prop=['Gemini 3.1 Pro','GPT-5.1'];
+const splits=['Short','Long','All'];
+---
+<section class="block mist" id="gap">
+  <div class="wrap">
+    <div class="head">
+      <h2>Models can follow a path. They rarely find their own.</h2>
+      <p class="lede">We evaluated 19 VLMs on test scenes. The strongest answer about 45% of the path questions, well above the 25% chance rate. When they have to choose the moves themselves, the best result is 24.0%, and no open-weight model passes 12.1%.</p>
+    </div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Target distance">
+        <button data-s="2" aria-pressed="true">All targets</button><button data-s="0" aria-pressed="false">Short distance</button><button data-s="1" aria-pressed="false">Long distance</button>
+      </div>
+      <ul class="key"><li><i class="p"></i>Path-to-View</li><li><i class="v"></i>View-to-Path</li><li><i class="i"></i>Interactive View Planning</li></ul>
+    </div>
+    <div class="plot" id="plot">
+      <div class="axis" aria-hidden="true"><span></span><div>{[0,10,20,30,40,50,60].map(t=><em style={`left:${X(t)}%`}>{t}{t===60&&'%'}</em>)}</div></div>
+      {all.map(m=><div class="row" data-v={JSON.stringify([m.p2v,m.v2p,m.ivp])}>
+        <span class:list={{b:prop.includes(m.name)}}>{m.name}</span>
+        <div class="track" role="img" aria-label={`${m.name}: Path-to-View ${m.p2v[2]}%, View-to-Path ${m.v2p[2]}%, Interactive View Planning ${m.ivp[2]}%`} title={`Path-to-View ${m.p2v[2]}  View-to-Path ${m.v2p[2]}  Interactive ${m.ivp[2]}`}>
+          <u style={`left:${X(m.ivp[2]!)}%;width:${X(Math.max(0,Math.min(m.p2v[2]!,m.v2p[2]!)-m.ivp[2]!))}%`}></u>
+          <i class="p" style={`left:${X(m.p2v[2]!)}%`}></i><i class="v" style={`left:${X(m.v2p[2]!)}%`}></i><i class="i" style={`left:${X(m.ivp[2]!)}%`}></i>
+        </div></div>)}
+      <div class="row ours" id="ours-row"><span>{tr.name}</span>
+        <div class="track" role="img" aria-label="After our training: Path-to-View 27.0%, View-to-Path 33.0%, Interactive View Planning 55.8%"><u style={`left:${X(27)}%;width:${X(55.8-27)}%`}></u><i class="p" style={`left:${X(27)}%`}></i><i class="v" style={`left:${X(33)}%`}></i><i class="i" style={`left:${X(55.8)}%`}></i></div></div>
+      <div class="chance" aria-hidden="true"><span></span><div><b style={`left:${X(25)}%`}><em>25% chance on path questions</em></b></div></div>
+    </div>
+    <p class="note" style="margin-top:20px">Accuracy or success rate on 530 test pairs (187 short, 343 long). Our trained model is shown for all targets only. Gemini 3.1 Pro runs at high reasoning effort, GPT-5.1 at medium. A second GPT-5.1 evaluation gave 7.9% on interactive planning.</p>
+    <details><summary>See every number</summary><div class="scroll"><table>
+      <thead><tr><th rowspan="2">Model</th><th colspan="3">Path-to-View</th><th colspan="3">View-to-Path</th><th colspan="3">Interactive</th><th rowspan="2">Overall</th></tr><tr>{[0,1,2].map(()=>splits.map((s,i)=><th style={i===0?'text-align:right;padding-left:12px':''}>{s}</th>))}</tr></thead>
+      <tbody>{[...all,P.main[0]].map(m=><tr><td>{m.name}</td>{[...m.p2v,...m.v2p,...m.ivp,m.overall].map(v=><td>{v==null?'':v.toFixed(1)}</td>)}</tr>)}</tbody></table></div>
+      <p class="note" style="margin-top:14px">Interactive results for Command A+, Mistral Small 4 and Gemma 4 31B are lower bounds. See the paper for how replies were parsed.</p>
+    </details>
+    <div class="why">
+      <div><h3>More turns help a little</h3><p>Gemini 3.1 Pro goes from 24.0% with 10 turns to 29.4% with 20, then 27.9% with 30. GPT-5.1 goes from 7.9% to 13.6% with 30.</p></div>
+      <div><h3>Sharper rendering does not</h3><p>Swapping the mesh renderer for 3D Gaussian Splatting shifts success by −1.1 points for Gemini 3.1 Pro and +0.6 for GPT-5.1, both within noise.</p></div>
+      <div><h3>Success comes from seeing</h3><p>In 95.3% of Gemini's successes and 92.3% of GPT-5.1's, the camera had already been within 0.5 m and 30° of the target before the model answered.</p></div>
+    </div>
+  </div>
+</section>
+<script>
+const rows=document.querySelectorAll<HTMLElement>('#plot .row[data-v]');
+document.querySelectorAll<HTMLElement>('#gap .seg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#gap .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const s=+b.dataset.s!,n=['Path-to-View','View-to-Path','Interactive View Planning'];
+  document.getElementById('ours-row')!.style.visibility=s===2?'':'hidden';
+  rows.forEach(r=>{const d:number[][]=JSON.parse(r.dataset.v!),[p,v,i]=d.map(x=>x[s]/60*100),q=(c:string)=>r.querySelector<HTMLElement>(c)!;
+    q('i.p').style.left=p+'%';q('i.v').style.left=v+'%';q('i.i').style.left=i+'%';q('u').style.left=i+'%';q('u').style.width=Math.max(0,Math.min(p,v)-i)+'%';
+    const l=n.map((x,k)=>`${x} ${d[k][s]}%`).join(', ');q('.track').setAttribute('aria-label',r.children[0].textContent+': '+l);q('.track').title=l});
+});
+</script>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.key{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;font-size:.95rem}.key li{display:flex;align-items:center;gap:9px}.key i{position:static;transform:none}
+.plot{position:relative;padding-bottom:30px}
+.row,.axis,.chance{display:grid;grid-template-columns:230px 1fr;align-items:center}
+.row{height:30px}.row>span{font-size:.97rem;white-space:nowrap}.row>span.b{font-weight:640}
+.track,.axis div,.chance div{position:relative;height:100%;margin-right:14px}
+.track::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.axis{height:26px;font-size:.86rem;color:var(--slate)}.axis em{position:absolute;transform:translateX(-50%);font-style:normal}
+i{position:absolute;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);transition:left .5s cubic-bezier(.3,.8,.3,1);display:block;flex:none}
+i.p{border-radius:50%;background:var(--start)}
+i.v{border-radius:50%;background:var(--mist);border:3.5px solid var(--start)}
+i.i{border-radius:3px;background:var(--target);width:15px;height:15px}
+u{position:absolute;top:50%;height:4px;margin-top:-2px;background:#bcc8ea;transition:left .5s cubic-bezier(.3,.8,.3,1),width .5s cubic-bezier(.3,.8,.3,1)}
+.ours{margin-top:12px;height:46px;background:#fff;border-radius:4px;box-shadow:0 0 0 1px var(--line)}.ours>span{font-weight:640;padding-left:12px;margin-left:-0px;white-space:normal;line-height:1.15}.ours i.v{background:#fff}
+.chance{position:absolute;inset:26px 0 0;pointer-events:none}.chance b{position:absolute;top:0;bottom:22px;border-left:1.5px dashed #8e9abf}
+.chance em{position:absolute;top:100%;left:-1px;transform:translateX(-50%);font-style:normal;font-weight:460;white-space:nowrap;font-size:.86rem;color:var(--slate)}
+.chance span{display:block}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 44px;margin-top:56px}.why p{margin-top:10px}
+@media(max-width:760px){.why{grid-template-columns:1fr}.row,.axis,.chance{grid-template-columns:128px 1fr}.row>span{font-size:.82rem;overflow:hidden;text-overflow:ellipsis}.ours>span{padding-left:8px;font-size:.8rem}i,i.i{width:11px;height:11px}i.v{border-width:3px}}
+</style>

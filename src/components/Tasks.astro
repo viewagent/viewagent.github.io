@@ -1,0 +1,78 @@
+---
+const L=['A','B','C','D'];
+const V=[['turn right twice','look up'],['look up twice'],['turn right','look up','move backward'],['turn right twice','look up','move up']];
+const facts=[['244','real ScanNet scenes, split so test rooms are never seen in training'],['4,327','view pairs, each used for all three tasks'],['10','camera moves: translate by 0.5 m, turn or pitch by 30°'],['530','test pairs, scored within 0.5 m and 30° of the target']];
+---
+<section class="block" id="tasks">
+  <div class="wrap">
+    <div class="head">
+      <h2>Reading a path is not the same as writing one</h2>
+      <p class="lede">ViewSuite asks about the same pair of views in three ways. Two tasks supply the path and check whether a model can follow it. The third supplies nothing but the target, and the model has to choose every move. Try the first two yourself.</p>
+    </div>
+    <div class="quizzes">
+      <div class="given">
+        <figure><img src="/tasks/initial.webp" width="256" height="256" alt="Start view: a patterned rug seen from above" loading="lazy" /><figcaption>Start view</figcaption></figure>
+        <figure><img class="td" src="/tasks/top_down.webp" width="256" height="256" alt="Top-down view of the room" loading="lazy" /><figcaption>Room from above</figcaption></figure>
+      </div>
+      <div class="quiz" data-answer="C" data-kind="p2v">
+        <h3>Path-to-View</h3>
+        <p>From the start view: turn right, look up, move backward. What do you see?</p>
+        <div class="imgs">{L.map(l => <button data-o={l} aria-label={`Answer ${l}`}><img src={`/tasks/p2v_option_${l}.webp`} width="256" height="256" alt={`Option ${l}`} loading="lazy" /><span>{l}</span></button>)}</div>
+        <p class="fb" aria-live="polite">Pick a view. Guessing gets 25%.</p>
+      </div>
+      <div class="quiz" data-answer="C" data-kind="v2p">
+        <h3>View-to-Path</h3>
+        <div class="v2p"><figure class="t"><img src="/tasks/target.webp" width="256" height="256" alt="Target view" loading="lazy" /><figcaption>Target view</figcaption></figure>
+        <div><p>Which moves lead from the start view to this target?</p>
+        <div class="opts">{V.map((v,i) => <button data-o={L[i]}><b>{L[i]}</b>{v.join(', ')}</button>)}</div></div></div>
+        <p class="fb" aria-live="polite">Pick a path. Guessing gets 25%.</p>
+      </div>
+    </div>
+    <div class="ivp">
+      <h3>Interactive View Planning</h3>
+      <p>The model gets the start view, the target and the map. Each turn it makes up to four moves and sees the result. Within ten turns it must submit the target's 6-DoF camera pose. This is the task replayed at the top of the page, and the one models fail.</p>
+    </div>
+    <dl>{facts.map(([n,t]) => <div><dt>{n}</dt><dd>{t}</dd></div>)}</dl>
+  </div>
+</section>
+<script>
+const fb:Record<string,string>={p2v:'The best evaluated model gets 49.2% of these right.',v2p:'The best evaluated models get 45.1% of these right.'};
+document.querySelectorAll<HTMLElement>('.quiz').forEach(q=>{
+  const bs=[...q.querySelectorAll<HTMLButtonElement>('button[data-o]')];
+  bs.forEach(b=>b.onclick=()=>{
+    const ok=b.dataset.o===q.dataset.answer;
+    bs.forEach(x=>{x.classList.toggle('right',x.dataset.o===q.dataset.answer);x.classList.toggle('wrong',x===b&&!ok)});
+    q.querySelector('.fb')!.textContent=(ok?'Correct. ':`Not quite, it is ${q.dataset.answer}. `)+fb[q.dataset.kind!];
+  });
+});
+</script>
+<style>
+.quizzes{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3.4vw,52px);align-items:start}
+.given{display:grid;gap:16px}
+figure img{width:100%;height:auto;border-radius:4px;border:4px solid var(--start)}
+figure img.td{border-color:var(--line);background:#fff}
+.t img{border-color:var(--target)}
+figcaption{font-size:.88rem;color:var(--slate);margin-top:6px}
+.quiz>p,.v2p p{margin-top:8px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.imgs button{position:relative;border-radius:4px;overflow:hidden}
+.imgs img{width:100%;height:auto;aspect-ratio:1.25;object-fit:cover;border:4px solid transparent;border-radius:4px;background:var(--mist)}
+.imgs span{position:absolute;left:10px;top:10px;background:var(--ink);color:#fff;font-weight:620;width:28px;height:28px;display:grid;place-items:center;border-radius:3px;font-size:.9rem}
+.imgs button:hover img{border-color:var(--line)}
+.imgs button.right img{border-color:var(--target)}.imgs button.wrong{opacity:.45}
+.imgs button.right span,.opts button.right b{background:var(--target);color:var(--ink)}
+.v2p{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px;margin-top:8px}.v2p figure{margin-top:12px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts button{text-align:left;display:flex;gap:12px;align-items:center;padding:9px 12px 9px 9px;background:var(--mist);border-radius:4px;line-height:1.3;font-size:.97rem}
+.opts button:hover{background:#e1e7f7}
+.opts b{flex:none;background:var(--ink);color:#fff;width:28px;height:28px;display:grid;place-items:center;border-radius:3px;font-size:.9rem}
+.opts button.right{box-shadow:inset 0 0 0 2.5px var(--target)}.opts button.wrong{opacity:.5}
+.quiz .fb{margin-top:14px;font-weight:580;min-height:3.1em}
+.ivp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 40px;margin-top:36px;padding:28px 32px;background:var(--start);color:#fff;border-radius:4px}
+.ivp p{max-width:66ch}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 36px;margin-top:52px}
+dt{font-size:2.1rem;font-weight:620;font-stretch:118%;letter-spacing:-.02em;line-height:1.1}
+dd{color:var(--slate);font-size:.96rem;line-height:1.42;margin-top:6px}
+@media(max-width:1000px){.quizzes{grid-template-columns:1fr}.given{grid-template-columns:1fr 1fr;max-width:420px}.ivp{grid-template-columns:1fr}dl{grid-template-columns:1fr 1fr}.quiz .fb{min-height:0}}
+@media(max-width:480px){.v2p{grid-template-columns:1fr}.v2p figure{max-width:180px}.ivp{padding:24px 20px}}
+</style>

@@ -1,0 +1,44 @@
+---
+const steps=[
+ ['Explore','The policy plays interactive episodes with PPO. It almost always misses at first, but every move it makes is a true fact about how the room looks from somewhere.'],
+ ['Connect','Each visited viewpoint becomes a node and each move an edge. Viewpoints within 0.25 m and 15° merge, so separate episodes join into one graph per room.'],
+ ['Distill','Sample a path. Its start is the new start view, its end is the new target, and the moves between are the demonstration. Paths that do not replay exactly are dropped. No stronger teacher is involved.'],
+ ['Resume','Fine-tune on those paths, then return to RL on the original goals. The better policy explores further and the graph grows. After three rounds, a last RL stage finishes training.']];
+const rounds=[[73,57],[328,368],[497,652]];
+---
+<section class="block" id="method">
+  <div class="wrap">
+    <div class="head">
+      <h2>A failed episode is still a correct map</h2>
+      <p class="lede">Reinforcement learning needs success to learn from, and a model that succeeds 0.4% of the time gives it almost none. <strong>View Graph Distillation</strong> uses what every episode does provide: real transitions between views.</p>
+    </div>
+    <div class="two">
+      <div class="graph">
+        <div class="top"><div class="seg" role="group" aria-label="Training round">{[0,1,2].map(i=><button data-r={i} aria-pressed={i===2?'true':'false'}>After round {i+1}</button>)}</div></div>
+        <canvas id="graph" role="img" aria-label="View graph collected in one training room, seen in 3D. Drag to rotate."></canvas>
+        <div class="demo"><button id="sample">Sample a path</button><p id="path" aria-live="polite">Every path in the graph is a potential lesson. Sample one.</p></div>
+        <p class="note"><span id="count"></span> The graph our model built in one training room (ScanNet scene0304_00). Dots are camera positions, short lines show where the camera faced. Drag to rotate.</p>
+      </div>
+      <ol>{steps.map(([h,t])=><li><h3>{h}</h3><p>{t}</p></li>)}</ol>
+    </div>
+    <p class="scale">Across all 193 training rooms the graph grows from 16,047 to 85,371 viewpoints in three rounds. 17% of the planning demonstrations splice together moves from different episodes.</p>
+  </div>
+</section>
+<script is:inline type="application/json" id="rounds" set:html={JSON.stringify(rounds)} />
+<script>import '../scripts/graph';</script>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(32px,5vw,76px);align-items:start}
+canvas{width:100%;aspect-ratio:1.25;display:block;background:var(--ink);border-radius:4px;margin-top:14px;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
+.demo{display:flex;gap:18px;align-items:center;margin-top:14px;min-height:76px}
+.demo button{flex:none;padding:12px 22px;border-radius:999px;background:var(--target);font-weight:620}.demo button:hover{background:#ff8259}
+.demo p{line-height:1.4;font-size:.98rem}
+.graph .note{margin-top:8px}
+ol{list-style:none;counter-reset:s;display:grid;gap:30px}
+li{counter-increment:s;padding-left:58px;position:relative}
+li::before{content:counter(s);position:absolute;left:0;top:-5px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:640;background:var(--start)}
+li:nth-child(2)::before{background:#6a4fc0}li:nth-child(3)::before{background:#b8588a}li:nth-child(4)::before{background:var(--target);color:var(--ink)}
+li:not(:last-child)::after{content:'';position:absolute;left:18px;top:40px;bottom:-22px;width:2px;background:var(--line)}
+li p{margin-top:7px}
+.scale{margin-top:52px;font-size:1.16rem;max-width:62ch}
+@media(max-width:900px){.two{grid-template-columns:1fr}.demo{flex-direction:column;align-items:flex-start;min-height:120px}}
+</style>

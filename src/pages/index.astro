@@ -1,111 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
-import Cases from '../components/Cases.astro';
-import Algorithm from '../components/Algorithm.astro';
-import ResultsSection from '../components/ResultsSection.astro';
-import FindingsSection from '../components/FindingsSection.astro';
-import AuthorsCitation from '../components/AuthorsCitation.astro';
-
-import '../styles/section.css';
-import '../styles/hero.css';
-import '../styles/authors.css';
-import '../styles/resources.css';
-import '../styles/findings.css';
-
-const pageTitle = 'Planning with the Views | ViewAgent: View Planning with Multi-turn VLM Agents';
-
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "ScholarlyArticle",
-      "headline": "Planning with the Views",
-      "name": "Planning with the Views",
-      "url": "https://viewagent.github.io/",
-      "sameAs": "https://arxiv.org/abs/2605.29563",
-      "datePublished": "2026-05-28",
-      "image": "https://viewagent.github.io/figures/environment_overview.png",
-      "abstract": "Can VLMs predict how each camera move changes the view, and plan many such moves ahead? We call this ability view planning: using camera moves as planning primitives to find a target view in 3D.",
-      "keywords": "ViewAgent, ViewSuite, view planning, vision-language models, VLM, VLM agent, view-planning agent, agent, agentic reinforcement learning, reinforcement learning, on-policy distillation, view graph distillation, self-exploration, camera pose, camera pose estimation, embodied AI, active perception, spatial reasoning, 6-DoF, ScanNet, world model, prospective spatial reasoning",
-      "author": [
-        { "@type": "Person", "name": "Kangrui Wang" },
-        { "@type": "Person", "name": "Linjie Li" },
-        { "@type": "Person", "name": "Zhengyuan Yang" },
-        { "@type": "Person", "name": "Shiqi Chen" },
-        { "@type": "Person", "name": "Zihan Wang" },
-        { "@type": "Person", "name": "Li Fei-Fei" },
-        { "@type": "Person", "name": "Jiajun Wu" },
-        { "@type": "Person", "name": "Leonidas Guibas" },
-        { "@type": "Person", "name": "Lijuan Wang" },
-        { "@type": "Person", "name": "Manling Li", "@id": "https://manlingli.com/#person", "url": "https://manlingli.com/" }
-      ],
-      "publisher": { "@type": "Organization", "name": "arXiv" },
-      "citation": [
-        { "@type": "ScholarlyArticle", "name": "VAGEN: Reinforcing World Model Reasoning for Multi-Turn VLM Agents", "url": "https://vagen-ai.github.io/", "sameAs": "https://arxiv.org/abs/2510.16907" },
-        { "@type": "ScholarlyArticle", "name": "Cambrian-P: Pose-Grounded Video Understanding" },
-        { "@type": "ScholarlyArticle", "name": "MindCube: Spatial Mental Modeling from Limited Views", "url": "https://arxiv.org/abs/2506.21458" },
-        { "@type": "ScholarlyArticle", "name": "VSI-Bench: Visual-Spatial Intelligence Benchmark" },
-        { "@type": "ScholarlyArticle", "name": "ViewSpatial-Bench" }
-      ]
-    },
-    {
-      "@type": "Dataset",
-      "name": "ViewSuite",
-      "alternateName": "ViewAgent",
-      "description": "A 6-DoF view-planning benchmark on real ScanNet 3D scenes, with about 55K view pairs and 165K task instances across three tasks: Path-to-View, View-to-Path, and Interactive View Planning.",
-      "url": "https://viewagent.github.io/",
-      "sameAs": [
-        "https://huggingface.co/datasets/MLL-Lab/viewsuite",
-        "https://github.com/mll-lab-nu/ViewAgent",
-        "https://arxiv.org/abs/2605.29563"
-      ],
-      "creator": { "@type": "Organization", "name": "MLL Lab, Northwestern University" },
-      "keywords": "ViewAgent, ViewSuite, view planning, VLM agent, camera pose, agent, reinforcement learning, on-policy distillation, VLM, spatial reasoning, 3D scenes, benchmark"
-    },
-    {
-      "@type": "WebSite",
-      "name": "ViewAgent",
-      "alternateName": "ViewSuite",
-      "url": "https://viewagent.github.io/"
-    }
-  ]
-};
+import Tasks from '../components/Tasks.astro';
+import Gap from '../components/Gap.astro';
+import Method from '../components/Method.astro';
+import Results from '../components/Results.astro';
+import End from '../components/End.astro';
 ---
-<Layout title={pageTitle}>
-  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+<Layout>
   <Hero />
-  <Cases />
-  <Algorithm />
-  <ResultsSection />
-  <FindingsSection />
-  <AuthorsCitation />
+  <main>
+    <Tasks />
+    <Gap />
+    <Method />
+    <Results />
+  </main>
+  <End />
 </Layout>
-
-<script>
-  import { initCitationCopy } from '../scripts/citation';
-  document.addEventListener('DOMContentLoaded', () => {
-    initCitationCopy?.();
-
-    // Per-character reveal on hero title
-    const titleEl = document.getElementById('animated-title');
-    if (titleEl) {
-      const text = titleEl.innerText;
-      titleEl.innerHTML = '';
-      let delayIdx = 0;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        if (ch === '\n') {
-          titleEl.appendChild(document.createElement('br'));
-          continue;
-        }
-        const span = document.createElement('span');
-        span.className = 'reveal-char';
-        span.style.animationDelay = `${delayIdx * 0.04}s`;
-        span.innerHTML = ch === ' ' ? '&nbsp;' : ch;
-        titleEl.appendChild(span);
-        delayIdx++;
-      }
-    }
-  });
-</script>

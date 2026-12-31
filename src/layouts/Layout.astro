@@ -1,94 +1,53 @@
 ---
-// src/layouts/Layout.astro
-// We might import a global CSS file later if needed
+import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
-import Header from '../components/Header.astro'; // Import the Header component we will create
-import Footer from '../components/Footer.astro';
-
-const { title } = Astro.props;
+const title = 'VLMs Control the View | ViewAgent and ViewSuite (ICLR 2027)';
+const paper = 'VLMs Control the View: Learning to Plan Camera Movements through Self-Exploration';
+const desc = 'ViewAgent (ICLR 2027): can VLMs choose camera movements to find a target view? On the ViewSuite benchmark the best evaluated model succeeds in 24.0% of interactive episodes. View Graph Distillation raises Qwen2.5-VL-7B from 0.4% to 55.8% by learning from its own exploration.';
+const authors = ['Kangrui Wang','Linjie Li','Zhengyuan Yang','Shiqi Chen','Zihan Wang','Li Fei-Fei','Jiajun Wu','Leonidas Guibas','Lijuan Wang','Manling Li'];
+const og = 'https://viewagent.github.io/og.png';
+const ld = {'@context':'https://schema.org','@graph':[
+  {'@type':'ScholarlyArticle',headline:paper,name:paper,alternateName:'Planning with the Views',url:'https://viewagent.github.io/',sameAs:'https://arxiv.org/abs/2605.29563',image:og,abstract:desc,
+   isPartOf:{'@type':'PublicationEvent',name:'International Conference on Learning Representations (ICLR) 2027'},
+   author:authors.map(name=>({'@type':'Person',name}))},
+  {'@type':'Dataset',name:'ViewSuite',description:'A view-planning benchmark on 244 real ScanNet scenes: 4,327 view pairs and 12,981 task instances across Path-to-View, View-to-Path and Interactive View Planning, with scene-disjoint splits.',
+   url:'https://viewagent.github.io/',sameAs:['https://huggingface.co/datasets/MLL-Lab/ViewSuite-ScanNet','https://github.com/mll-lab-nu/ViewAgent'],creator:{'@type':'Organization',name:'MLL Lab, Northwestern University'}},
+  {'@type':'WebSite',name:'ViewAgent',alternateName:'ViewSuite',url:'https://viewagent.github.io/'}]};
 ---
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width" />
-        <link rel="icon" type="image/png" href="logo/viewsuite.png" />
-        <meta name="generator" content={Astro.generator} />
-        <title>{title}</title>
-        <meta name="description" content="ViewAgent: VLM agents that reason and plan over camera views in 3D. ViewSuite, our 6-DoF benchmark for spatial reasoning over views on real ScanNet scenes, shows frontier VLMs track local views but collapse at multi-turn planning; on-policy view graph distillation lifts a 7B VLM agent from 2.5% to 47.8%." />
-        <meta name="keywords" content="ViewAgent, ViewSuite, view planning, VLM agent, view agent, vision-language models, VLM, agentic reinforcement learning, reinforcement learning, on-policy distillation, view graph distillation, self-exploration, agent, camera pose, camera pose estimation, 6-DoF, active perception, spatial reasoning, spatial intelligence, 3D scene understanding, ScanNet, world model, interactive view planning, prospective spatial reasoning, embodied AI, multi-turn agent, multi-turn VLM agent, view planning benchmark" />
-        <link rel="canonical" href="https://viewagent.github.io/" />
-        <meta name="google-site-verification" content="wK1GsSV4RKa2YGeiyIUuTNSVsXi85wHPuKb0p5StcJ4" />
-        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
-        <meta name="author" content="Kangrui Wang, Linjie Li, Zhengyuan Yang, Shiqi Chen, Zihan Wang, Li Fei-Fei, Jiajun Wu, Leonidas Guibas, Lijuan Wang, Manling Li" />
-        <!-- Open Graph -->
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://viewagent.github.io/" />
-        <meta property="og:title" content="Planning with the Views | ViewAgent" />
-        <meta property="og:description" content="Can VLMs plan camera moves to find a target view? Frontier VLMs track views but fail to plan; self-exploration closes the gap." />
-        <meta property="og:image" content="https://viewagent.github.io/figures/environment_overview.png" />
-        <meta property="og:image:width" content="2136" />
-        <meta property="og:image:height" content="987" />
-        <meta property="og:site_name" content="ViewAgent" />
-        <!-- Twitter / X card -->
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@ManlingLi_" />
-        <meta name="twitter:creator" content="@ManlingLi_" />
-        <meta name="twitter:title" content="Planning with the Views | ViewAgent" />
-        <meta name="twitter:description" content="Can VLMs plan camera moves to find a target view? Frontier VLMs track views but fail to plan; self-exploration closes the gap." />
-        <meta name="twitter:image" content="https://viewagent.github.io/figures/environment_overview.png" />
-        <!-- Google Scholar (Highwire Press) citation tags. This page is dedicated to one paper. -->
-        <meta name="citation_title" content="Planning with the Views" />
-        <meta name="citation_author" content="Kangrui Wang" />
-        <meta name="citation_author" content="Linjie Li" />
-        <meta name="citation_author" content="Zhengyuan Yang" />
-        <meta name="citation_author" content="Shiqi Chen" />
-        <meta name="citation_author" content="Zihan Wang" />
-        <meta name="citation_author" content="Li Fei-Fei" />
-        <meta name="citation_author" content="Jiajun Wu" />
-        <meta name="citation_author" content="Leonidas Guibas" />
-        <meta name="citation_author" content="Lijuan Wang" />
-        <meta name="citation_author" content="Manling Li" />
-        <meta name="citation_publication_date" content="2026/05/28" />
-        <meta name="citation_arxiv_id" content="2605.29563" />
-        <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2605.29563" />
-        <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2605.29563" />
-        {/* We can link fonts or global styles here if necessary */}
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-
-    </head>
-    <body>
-        <Header /> {/* Add the Header component here */}
-        <main>
-            <slot /> {/* Page content from index.astro goes here */}
-        </main>
-        <Footer />
-    </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" href="/logo/viewsuite.png" />
+  <title>{title}</title>
+  <meta name="description" content={desc} />
+  <meta name="keywords" content="ViewAgent, ViewSuite, view planning, View Graph Distillation, vision-language models, VLM agent, reinforcement learning, self-exploration, camera control, active perception, spatial reasoning, ScanNet, AI2-THOR, Habitat, ICLR 2027" />
+  <link rel="canonical" href="https://viewagent.github.io/" />
+  <meta name="google-site-verification" content="wK1GsSV4RKa2YGeiyIUuTNSVsXi85wHPuKb0p5StcJ4" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="author" content={authors.join(', ')} />
+  <meta name="theme-color" content="#1d3fd1" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://viewagent.github.io/" />
+  <meta property="og:title" content="VLMs Control the View | ICLR 2027" />
+  <meta property="og:description" content={desc} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="ViewAgent" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@ManlingLi_" />
+  <meta name="twitter:title" content="VLMs Control the View | ICLR 2027" />
+  <meta name="twitter:description" content={desc} />
+  <meta name="twitter:image" content={og} />
+  <meta name="citation_title" content={paper} />
+  {authors.map(a => <meta name="citation_author" content={a} />)}
+  <meta name="citation_publication_date" content="2027" />
+  <meta name="citation_conference_title" content="International Conference on Learning Representations" />
+  <meta name="citation_arxiv_id" content="2605.29563" />
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2605.29563" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body><slot /></body>
 </html>
-
-<style is:global>
-	:root {
-		--header-height: 60px;
-		--page-max-width: 1100px;
-		--text-light: #555;
-	}
-	* {
-		box-sizing: border-box;
-		margin: 0;
-		padding: 0;
-	}
-	html {
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-		color: #252525;
-		scroll-behavior: smooth;
-	}
-	body {
-		min-height: 100vh;
-		overflow-x: hidden;
-	}
-	main {
-		padding-top: var(--header-height);
-	}
-</style>
