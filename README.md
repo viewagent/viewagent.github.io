@@ -15,3 +15,4 @@ Built with [Astro](https://astro.build/). A push to `main` deploys to GitHub Pag
   `python scripts/extract_paper_data.py <paper>/iclr2027_camera_ready`; numbers in running text are edited by hand.
 - `public/episodes/` and `src/data/episodes.json`: four released test episodes, before and after training, with the views re-rendered from the ScanNet meshes at 512 x 512.
 - `public/graph.json`: the released view graph of one training scene (scene0304_00) after each round.
+- `public/wall/`: views from the released ViewSuite-AI2-THOR dataset, used as the picture wall behind the title.

@@ -7,38 +7,40 @@ const steps=[
 const rounds=[[73,57],[328,368],[497,652]];
 ---
 <section class="block" id="method">
-  <div class="wrap">
     <div class="head">
       <h2>A failed episode is still a correct map</h2>
       <p class="lede">Reinforcement learning needs success to learn from, and a model that succeeds 0.4% of the time gives it almost none. <strong>View Graph Distillation</strong> uses what every episode does provide: real transitions between views.</p>
     </div>
-    <div class="two">
-      <div class="graph">
-        <div class="top"><div class="seg" role="group" aria-label="Training round">{[0,1,2].map(i=><button data-r={i} aria-pressed={i===2?'true':'false'}>After round {i+1}</button>)}</div></div>
-        <canvas id="graph" role="img" aria-label="View graph collected in one training room, seen in 3D. Drag to rotate."></canvas>
-        <div class="demo"><button id="sample">Sample a path</button><p id="path" aria-live="polite">Every path in the graph is a potential lesson. Sample one.</p></div>
-        <p class="note"><span id="count"></span> The graph our model built in one training room (ScanNet scene0304_00). Dots are camera positions, short lines show where the camera faced. Drag to rotate.</p>
-      </div>
+    <div class="loop">
+      <p>Repeat for three rounds</p>
       <ol>{steps.map(([h,t])=><li><h3>{h}</h3><p>{t}</p></li>)}</ol>
     </div>
+      <div class="graph card">
+        <div class="top"><div class="seg" role="group" aria-label="Training round">{[0,1,2].map(i=><button data-r={i} aria-pressed={i===2?'true':'false'}>Round {i+1}</button>)}</div></div>
+        <canvas id="graph" role="img" aria-label="View graph collected in one training room, seen in 3D. Drag to rotate."></canvas>
+        <div class="demo"><button class="btn main" id="sample">Sample a path</button><p id="path" aria-live="polite">Every path in the graph is a potential lesson. Sample one.</p></div>
+        <p class="note"><span id="count"></span> The graph our model built in one training room (ScanNet scene0304_00). Dots are camera positions, short lines show where the camera faced. Drag to rotate.</p>
+      </div>
     <p class="scale">Across all 193 training rooms the graph grows from 16,047 to 85,371 viewpoints in three rounds. 17% of the planning demonstrations splice together moves from different episodes.</p>
-  </div>
 </section>
 <script is:inline type="application/json" id="rounds" set:html={JSON.stringify(rounds)} />
 <script>import '../scripts/graph';</script>
 <style>
-.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(32px,5vw,76px);align-items:start}
-canvas{width:100%;aspect-ratio:1.25;display:block;background:var(--ink);border-radius:4px;margin-top:14px;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
-.demo{display:flex;gap:18px;align-items:center;margin-top:14px;min-height:76px}
-.demo button{flex:none;padding:12px 22px;border-radius:999px;background:var(--target);font-weight:620}.demo button:hover{background:#ff8259}
-.demo p{line-height:1.4;font-size:.98rem}
-.graph .note{margin-top:8px}
-ol{list-style:none;counter-reset:s;display:grid;gap:30px}
-li{counter-increment:s;padding-left:58px;position:relative}
-li::before{content:counter(s);position:absolute;left:0;top:-5px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:640;background:var(--start)}
-li:nth-child(2)::before{background:#6a4fc0}li:nth-child(3)::before{background:#b8588a}li:nth-child(4)::before{background:var(--target);color:var(--ink)}
-li:not(:last-child)::after{content:'';position:absolute;left:18px;top:40px;bottom:-22px;width:2px;background:var(--line)}
-li p{margin-top:7px}
-.scale{margin-top:52px;font-size:1.16rem;max-width:62ch}
-@media(max-width:900px){.two{grid-template-columns:1fr}.demo{flex-direction:column;align-items:flex-start;min-height:120px}}
+.loop{border:1px solid var(--line-2);border-radius:18px;padding:18px;background:var(--panel)}
+.loop>p{font-family:var(--display);font-weight:680;letter-spacing:-.015em;margin:0 4px 12px}
+ol{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+li{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--start-mid);border-radius:12px;padding:16px}
+li:nth-child(n+3){border-color:var(--target)}
+li h3::before{content:counter(s) '. ';color:var(--start)}li:nth-child(n+3) h3::before{color:var(--target-ink)}
+li:not(:last-child)::after{content:'';position:absolute;left:calc(100% + 7px);top:50%;width:9px;height:9px;border:solid var(--slate);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+li p{margin-top:6px;font-size:.9rem;line-height:1.52;color:var(--slate)}
+.graph{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px 28px;grid-template-rows:auto auto 1fr}
+canvas{grid-row:1/4;grid-column:1;width:100%;aspect-ratio:1.4;display:block;background:var(--paper);border:1px solid var(--line);border-radius:10px;cursor:grab;touch-action:pan-y}canvas:active{cursor:grabbing}
+.graph .top,.demo,.graph .note{grid-column:2}
+.demo{display:grid;gap:14px;justify-items:start;min-height:190px;align-content:start}.demo p{line-height:1.5}
+.graph .note{align-self:end}
+.graph .seg button{padding-inline:13px;font-size:.86rem}
+.scale{margin-top:20px;max-width:76ch;color:var(--slate)}
+@media(max-width:960px){ol{grid-template-columns:1fr 1fr}li:nth-child(2)::after{display:none}.graph{grid-template-columns:minmax(0,1fr);grid-template-rows:none}canvas,.graph .top,.demo,.graph .note{grid-column:1;grid-row:auto}.demo{min-height:150px}}
+@media(max-width:560px){ol{grid-template-columns:1fr;gap:22px}li::after{display:none}.graph .seg button{padding-inline:9px;font-size:.8rem}}
 </style>

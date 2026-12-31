@@ -6,12 +6,12 @@ const X=(v:number)=>v/60*100;
 const prop=['Gemini 3.1 Pro','GPT-5.1'];
 const splits=['Short','Long','All'];
 ---
-<section class="block mist" id="gap">
-  <div class="wrap">
+<section class="block" id="gap">
     <div class="head">
       <h2>Models can follow a path. They rarely find their own.</h2>
       <p class="lede">We evaluated 19 VLMs on test scenes. The strongest answer about 45% of the path questions, well above the 25% chance rate. When they have to choose the moves themselves, the best result is 24.0%, and no open-weight model passes 12.1%.</p>
     </div>
+    <div class="card">
     <div class="bar">
       <div class="seg" role="group" aria-label="Target distance">
         <button data-s="2" aria-pressed="true">All targets</button><button data-s="0" aria-pressed="false">Short distance</button><button data-s="1" aria-pressed="false">Long distance</button>
@@ -30,18 +30,18 @@ const splits=['Short','Long','All'];
         <div class="track" role="img" aria-label="After our training: Path-to-View 27.0%, View-to-Path 33.0%, Interactive View Planning 55.8%"><u style={`left:${X(27)}%;width:${X(55.8-27)}%`}></u><i class="p" style={`left:${X(27)}%`}></i><i class="v" style={`left:${X(33)}%`}></i><i class="i" style={`left:${X(55.8)}%`}></i></div></div>
       <div class="chance" aria-hidden="true"><span></span><div><b style={`left:${X(25)}%`}><em>25% chance on path questions</em></b></div></div>
     </div>
-    <p class="note" style="margin-top:20px">Accuracy or success rate on 530 test pairs (187 short, 343 long). Our trained model is shown for all targets only. Gemini 3.1 Pro runs at high reasoning effort, GPT-5.1 at medium. A second GPT-5.1 evaluation gave 7.9% on interactive planning.</p>
+    <p class="note" style="margin-top:18px">Accuracy or success rate on 530 test pairs (187 short, 343 long). Our trained model is shown for all targets only. Gemini 3.1 Pro runs at high reasoning effort, GPT-5.1 at medium. A second GPT-5.1 evaluation gave 7.9% on interactive planning.</p>
+    </div>
     <details><summary>See every number</summary><div class="scroll"><table>
       <thead><tr><th rowspan="2">Model</th><th colspan="3">Path-to-View</th><th colspan="3">View-to-Path</th><th colspan="3">Interactive</th><th rowspan="2">Overall</th></tr><tr>{[0,1,2].map(()=>splits.map((s,i)=><th style={i===0?'text-align:right;padding-left:12px':''}>{s}</th>))}</tr></thead>
       <tbody>{[...all,P.main[0]].map(m=><tr><td>{m.name}</td>{[...m.p2v,...m.v2p,...m.ivp,m.overall].map(v=><td>{v==null?'':v.toFixed(1)}</td>)}</tr>)}</tbody></table></div>
       <p class="note" style="margin-top:14px">Interactive results for Command A+, Mistral Small 4 and Gemma 4 31B are lower bounds. See the paper for how replies were parsed.</p>
     </details>
     <div class="why">
-      <div><h3>More turns help a little</h3><p>Gemini 3.1 Pro goes from 24.0% with 10 turns to 29.4% with 20, then 27.9% with 30. GPT-5.1 goes from 7.9% to 13.6% with 30.</p></div>
-      <div><h3>Sharper rendering does not</h3><p>Swapping the mesh renderer for 3D Gaussian Splatting shifts success by −1.1 points for Gemini 3.1 Pro and +0.6 for GPT-5.1, both within noise.</p></div>
-      <div><h3>Success comes from seeing</h3><p>In 95.3% of Gemini's successes and 92.3% of GPT-5.1's, the camera had already been within 0.5 m and 30° of the target before the model answered.</p></div>
+      <div class="card"><h3>More turns help a little</h3><p>Gemini 3.1 Pro goes from 24.0% with 10 turns to 29.4% with 20, then 27.9% with 30. GPT-5.1 goes from 7.9% to 13.6% with 30.</p></div>
+      <div class="card"><h3>Sharper rendering does not</h3><p>Swapping the mesh renderer for 3D Gaussian Splatting shifts success by −1.1 points for Gemini 3.1 Pro and +0.6 for GPT-5.1, both within noise.</p></div>
+      <div class="card"><h3>Success comes from seeing</h3><p>In 95.3% of Gemini's successes and 92.3% of GPT-5.1's, the camera had already been within 0.5 m and 30° of the target before the model answered.</p></div>
     </div>
-  </div>
 </section>
 <script>
 const rows=document.querySelectorAll<HTMLElement>('#plot .row[data-v]');
@@ -55,23 +55,23 @@ document.querySelectorAll<HTMLElement>('#gap .seg button').forEach(b=>b.onclick=
 });
 </script>
 <style>
-.bar{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;margin-bottom:22px}
-.key{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;font-size:.95rem}.key li{display:flex;align-items:center;gap:9px}.key i{position:static;transform:none}
-.plot{position:relative;padding-bottom:30px}
-.row,.axis,.chance{display:grid;grid-template-columns:230px 1fr;align-items:center}
-.row{height:30px}.row>span{font-size:.97rem;white-space:nowrap}.row>span.b{font-weight:640}
+.bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;font-size:.9rem}.key li{display:flex;align-items:center;gap:8px}.key i{position:static;transform:none}
+.plot{position:relative;padding-bottom:28px}
+.row,.axis,.chance{display:grid;grid-template-columns:196px 1fr;align-items:center}
+.row{height:28px}.row>span{font-size:.92rem;white-space:nowrap}.row>span.b{font-weight:640}
 .track,.axis div,.chance div{position:relative;height:100%;margin-right:14px}
 .track::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
-.axis{height:26px;font-size:.86rem;color:var(--slate)}.axis em{position:absolute;transform:translateX(-50%);font-style:normal}
+.axis{height:26px;font-size:.82rem;color:var(--slate)}.axis em{position:absolute;transform:translateX(-50%);font-style:normal}
 i{position:absolute;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);transition:left .5s cubic-bezier(.3,.8,.3,1);display:block;flex:none}
-i.p{border-radius:50%;background:var(--start)}
-i.v{border-radius:50%;background:var(--mist);border:3.5px solid var(--start)}
-i.i{border-radius:3px;background:var(--target);width:15px;height:15px}
-u{position:absolute;top:50%;height:4px;margin-top:-2px;background:#bcc8ea;transition:left .5s cubic-bezier(.3,.8,.3,1),width .5s cubic-bezier(.3,.8,.3,1)}
-.ours{margin-top:12px;height:46px;background:#fff;border-radius:4px;box-shadow:0 0 0 1px var(--line)}.ours>span{font-weight:640;padding-left:12px;margin-left:-0px;white-space:normal;line-height:1.15}.ours i.v{background:#fff}
-.chance{position:absolute;inset:26px 0 0;pointer-events:none}.chance b{position:absolute;top:0;bottom:22px;border-left:1.5px dashed #8e9abf}
-.chance em{position:absolute;top:100%;left:-1px;transform:translateX(-50%);font-style:normal;font-weight:460;white-space:nowrap;font-size:.86rem;color:var(--slate)}
-.chance span{display:block}
-.why{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 44px;margin-top:56px}.why p{margin-top:10px}
-@media(max-width:760px){.why{grid-template-columns:1fr}.row,.axis,.chance{grid-template-columns:128px 1fr}.row>span{font-size:.82rem;overflow:hidden;text-overflow:ellipsis}.ours>span{padding-left:8px;font-size:.8rem}i,i.i{width:11px;height:11px}i.v{border-width:3px}}
+i.p{border-radius:50%;background:var(--start-soft);border:1.5px solid var(--start)}
+i.v{border-radius:50%;background:#fff;border:3px solid var(--start-mid)}
+i.i{border-radius:4px;background:var(--target-soft);border:1.5px solid var(--target);width:15px;height:15px}
+u{position:absolute;top:50%;height:4px;margin-top:-2px;background:#dfe5ec;transition:left .5s cubic-bezier(.3,.8,.3,1),width .5s cubic-bezier(.3,.8,.3,1)}
+.ours{margin-top:10px;height:44px;background:var(--target-wash);border-radius:10px}.ours>span{font-weight:640;padding-left:12px;white-space:normal;line-height:1.2}
+.ours i.i{background:var(--target)}.ours u{background:var(--target-soft)}
+.chance{position:absolute;inset:26px 0 0;pointer-events:none}.chance b{position:absolute;top:0;bottom:22px;border-left:1.5px dashed #9aa5b3}
+.chance em{position:absolute;top:100%;left:-1px;transform:translateX(-50%);font-style:normal;font-weight:460;white-space:nowrap;font-size:.82rem;color:var(--slate)}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.why .card{padding:18px 20px}.why p{margin-top:6px;font-size:.95rem;color:var(--slate)}
+@media(max-width:760px){.why{grid-template-columns:1fr}.row,.axis,.chance{grid-template-columns:118px 1fr}.row>span{font-size:.8rem;overflow:hidden;text-overflow:ellipsis}.ours>span{padding-left:8px;font-size:.78rem}i,i.i{width:11px;height:11px}i.v{border-width:2.5px}}
 </style>

@@ -9,7 +9,8 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.2",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource-variable/inter": "^6.0.2",
     "astro": "^5.7.4"
   }
 }

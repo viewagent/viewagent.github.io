@@ -13,29 +13,25 @@ const get:[string,[string,string][]][]=[
  ['Recorded trajectories',[['Exploration and view graphs',HF+'datasets/MLL-Lab/ViewSuite-VGD-Trajectories'],['Evaluation episodes',HF+'datasets/MLL-Lab/ViewSuite-Eval-Trajectories']]],
  ['Related work from our lab',[['VAGEN','https://vagen-ai.github.io/'],['MindCube','https://mind-cube.github.io/'],['RAGEN','https://ragen-ai.github.io/'],['ENACT','https://enact-embodied-cognition.github.io/'],['BAGEN','https://ragen-ai.github.io/bagen/']]]];
 ---
-<footer id="cite">
-  <div class="wrap">
-    <h2>Pick up where we stopped</h2>
-    <p class="lede">We train in static scenes with fixed-size moves. Moving scenes and continuous control are open. The code, the main checkpoints, the tasks and the main run's training trajectories are public. ScanNet and Habitat-GS views need a short access form.</p>
-    <div class="cols">{get.map(([h,ls])=><div><h3>{h}</h3><ul>{ls.map(([n,u])=><li><a href={u}>{n}</a></li>)}</ul></div>)}</div>
-    <div class="cite"><div class="ch"><h3>Cite this paper</h3><button id="copy">Copy BibTeX</button></div><pre id="bib">{bib}</pre></div>
-    <p class="ver">This page follows the ICLR 2027 camera-ready. The arXiv listing may still show an earlier version, “Planning with the Views”, with a different setup and different numbers.</p>
-    <p class="ct"><a href="mailto:kangruiwang.cs@gmail.com,manling.li@northwestern.edu?subject=ViewSuite">Email the authors</a><a href="https://github.com/mll-lab-nu/ViewAgent">GitHub</a><a href="https://www.mll.lab.northwestern.edu/">MLL Lab, Northwestern University</a></p>
-  </div>
-</footer>
+<section class="block" id="resources">
+  <div class="head"><h2>Models, tasks and data</h2>
+  <p class="lede">The code, the main checkpoints, the tasks and the main run's training trajectories are public. ScanNet and Habitat-GS views need a short access form. We train in static scenes with fixed-size moves; moving scenes and continuous control are open.</p></div>
+  <div class="cols">{get.map(([h,ls])=><div class="card"><h3>{h}</h3><ul>{ls.map(([n,u])=><li><a href={u}>{n}</a></li>)}</ul></div>)}</div>
+</section>
+<section class="block" id="cite">
+  <div class="ch"><h2>Cite this paper</h2><button class="btn" id="copy">Copy BibTeX</button></div>
+  <pre id="bib">{bib}</pre>
+  <p class="note">This page follows the ICLR 2027 camera-ready. The arXiv listing may still show an earlier version, “Planning with the Views”, with a different setup and different numbers.</p>
+</section>
 <script>
 const b=document.getElementById('copy')!;
 b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('bib')!.textContent!);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(document.getElementById('bib')!);const s=getSelection()!;s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Ctrl+C'}setTimeout(()=>b.textContent='Copy BibTeX',2500)};
 </script>
 <style>
-footer{background:var(--target);padding-block:clamp(72px,9vw,120px) 56px;--line:#0f1a4033}
-:focus-visible{outline-color:var(--ink)}
-.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:52px}.cols h3{font-size:1.06rem}
-ul{list-style:none;margin-top:12px;display:grid;gap:7px}li a{text-decoration-color:#0f1a4066}li a:hover{text-decoration-color:currentColor}
-.cite{margin-top:56px;background:var(--ink);color:#fff;border-radius:4px;padding:24px 28px}
-.ch{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.ch button{background:#fff;color:var(--ink);font-weight:600;padding:9px 18px;border-radius:999px}
-pre{margin-top:16px;font-size:.86rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe5ff}
-.ver{margin-top:28px;max-width:74ch}.ct{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:36px;font-weight:580}
-@media(max-width:820px){.cols{grid-template-columns:1fr 1fr}}
-@media(max-width:480px){.cite{padding:20px}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols .card{padding:18px 20px}
+ul{list-style:none;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.96rem}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+pre{margin-top:16px;padding:18px 20px;background:#e9edf2;border-radius:10px;font:.84rem/1.65 ui-monospace,'JetBrains Mono',Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{margin-top:14px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>

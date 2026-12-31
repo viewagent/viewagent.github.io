@@ -1,0 +1,64 @@
+---
+import eps from '../data/episodes.json';
+const names = ['Studio','Hotel room','Studio, second target','Library'];
+---
+<section class="block" id="demo">
+  <div class="head">
+    <h2>Watch it look for a view</h2>
+    <p class="lede">The same model, the same room and the same target, before and after training.</p>
+  </div>
+  <div class="card stage" id="stage" role="group" aria-label="Replay of real episodes">
+    <div class="screen">
+      <figure class="cam"><img id="cam" src={`/episodes/${eps[0].id}/v0.webp`} alt="What the model sees at this turn" width="512" height="512" /><figcaption>What the model sees</figcaption><div class="verdict" id="verdict" hidden></div></figure>
+      <figure class="tgt"><img id="tgt" src={`/episodes/${eps[0].id}/target.webp`} alt="The target view" width="512" height="512" /><figcaption>Target view</figcaption></figure>
+      <figure class="map"><svg id="map" viewBox="0 0 1 1" role="img" aria-label="Top-down map with the camera path"></svg><figcaption>Path from above</figcaption></figure>
+    </div>
+    <div class="side">
+      <div class="seg modes" role="group" aria-label="Model">
+        <button data-mode="before" aria-pressed="false">Before training</button>
+        <button data-mode="after" aria-pressed="true">After training</button>
+      </div>
+      <div class="rooms" role="group" aria-label="Choose an episode">
+        {eps.map((e,i) => <button data-ep={i} aria-pressed={i===0 ? 'true':'false'} title={names[i]}><img src={`/episodes/${e.id}/target.webp`} alt={`Episode: ${names[i]}`} width="72" height="72" /></button>)}
+      </div>
+      <p class="act" id="act"></p>
+      <div class="controls">
+        <button id="play" class="play" aria-label="Pause">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path class="i-play" d="M5 3l12 7-12 7z"/><path class="i-pause" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>
+        </button>
+        <div class="ticks" id="ticks" role="group" aria-label="Turns"></div>
+      </div>
+      <p class="note">Recorded test episodes of Qwen2.5-VL-7B, picked to show solved cases. Views are re-rendered at higher resolution; white areas have no scan data.</p>
+    </div>
+  </div>
+</section>
+<script id="eps" is:inline type="application/json" set:html={JSON.stringify(eps)} />
+<script>import '../scripts/stage';</script>
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);gap:28px}
+.screen{display:grid;grid-template-columns:1fr calc((100% - 24px)/3);gap:12px;align-self:start}
+figure{position:relative;overflow:hidden;background:#fff;border-radius:10px;aspect-ratio:1}
+figure img{width:100%;height:100%;object-fit:cover}
+.cam{grid-row:1/3}
+figure::after{content:'';position:absolute;inset:0;border:1px solid var(--line-2);border-radius:10px;pointer-events:none;transition:border-color .35s}
+.cam::after{border:3px solid var(--start-mid)}.tgt::after,.cam:global(.hit)::after{border:3px solid var(--target)}
+.map{background:var(--panel)}.map svg{width:100%;height:100%;display:block}
+figcaption{position:absolute;left:10px;top:10px;font-size:.78rem;font-weight:560;padding:3px 10px;background:#fffffff0;border-radius:99px;color:var(--start)}
+.tgt figcaption{color:var(--target-ink)}.map figcaption{top:auto;bottom:10px;color:var(--ink)}
+.verdict{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;background:#fff;border:1px solid var(--line-2);font-weight:560;font-size:.94rem;line-height:1.4;border-radius:10px}
+.cam:global(.hit) .verdict{background:var(--target-wash);border-color:var(--target);color:#7d2f12}
+.side{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:330px}
+.rooms button{border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.6}.rooms img{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+.rooms button[aria-pressed=true]{opacity:1;border-color:var(--target)}.rooms button:hover{opacity:1}
+.act{font-family:var(--display);font-size:1.22rem;font-weight:650;line-height:1.3;letter-spacing:-.015em;min-height:5.2em;margin-top:6px}
+.controls{display:flex;gap:12px;align-items:center;width:100%;margin-top:auto}
+.play{flex:none;width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.play svg{fill:currentColor}.play .i-pause,.play:global(.on) .i-play{display:none}.play:global(.on) .i-pause{display:block}
+.ticks{display:flex;gap:4px;flex:1}
+.ticks :global(button){flex:1;height:36px;position:relative}
+.ticks :global(button::before){content:'';position:absolute;left:0;right:0;top:15px;height:6px;border-radius:3px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.ticks :global(button.past::before){background:var(--start-mid);box-shadow:none}.ticks :global(button.end.past::before){background:var(--target)}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.act{min-height:2.6em}}
+@media(max-width:560px){.screen{grid-template-columns:1fr 1fr;gap:8px}.cam{grid-column:1/3;grid-row:1}figcaption{font-size:.74rem}.verdict{font-size:.88rem}.stage{padding:12px}.act{min-height:3.9em}}
+</style>

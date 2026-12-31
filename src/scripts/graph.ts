@@ -1,6 +1,6 @@
 type G={nodes:number[][];edges:[number,number,number,string,number][]};
 const cv=document.getElementById('graph') as HTMLCanvasElement,cx=cv.getContext('2d')!;
-const COL=['#7f99ff','#c58be0','#ff9a78'],W:Record<string,string>={w:'move forward',s:'move backward',a:'move left',d:'move right',y:'move up',h:'move down',q:'turn left',e:'turn right',r:'look up',f:'look down'};
+const COL=['#187287','#4fb3c4','#e08a63'],W:Record<string,string>={w:'move forward',s:'move backward',a:'move left',d:'move right',y:'move up',h:'move down',q:'turn left',e:'turn right',r:'look up',f:'look down'};
 const NUM:number[][]=JSON.parse(document.getElementById('rounds')!.textContent!);
 let g:G,round=2,yaw=.6,tilt=.95,path:G['edges']=[],c=[0,0,0],R=1;
 const cnt=document.getElementById('count')!;
@@ -17,13 +17,13 @@ function draw(){
     cx.beginPath();cx.moveTo(P[i][0],P[i][1]);cx.lineTo(q[0],q[1]);cx.stroke();cx.beginPath();cx.arc(P[i][0],P[i][1],2.3,0,7);cx.fill()});
   cx.globalAlpha=1;
   if(path.length){
-    const ids=[path[0][0],...path.map(e=>e[1])];cx.strokeStyle='#fff';cx.lineWidth=3;cx.lineJoin='round';cx.beginPath();ids.forEach((i,k)=>k?cx.lineTo(P[i][0],P[i][1]):cx.moveTo(P[i][0],P[i][1]));cx.stroke();
+    const ids=[path[0][0],...path.map(e=>e[1])];cx.strokeStyle='#0f141a';cx.lineWidth=3;cx.lineJoin='round';cx.beginPath();ids.forEach((i,k)=>k?cx.lineTo(P[i][0],P[i][1]):cx.moveTo(P[i][0],P[i][1]));cx.stroke();
     ids.forEach((i,k)=>{const n=g.nodes[i],f=(n[4]+90)*Math.PI/180,e=k===0||k===ids.length-1,q=(s:number)=>pr(n[0]+.42*Math.cos(f+s),n[1]+.42*Math.sin(f+s),n[2]);
-      cx.fillStyle=k===0?'#5f80ff':k===ids.length-1?'#ff6a3c':'#fff';
+      cx.fillStyle=k===0?'#187287':k===ids.length-1?'#d6603a':'#0f141a';
       if(e){const a=q(-.45),b=q(.45);cx.globalAlpha=.75;cx.beginPath();cx.moveTo(P[i][0],P[i][1]);cx.lineTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.fill();cx.globalAlpha=1}
       cx.beginPath();cx.arc(P[i][0],P[i][1],e?7:4,0,7);cx.fill()});
-    cx.font="600 15px 'Archivo Variable',sans-serif";cx.lineWidth=4;cx.strokeStyle='#0f1a40';
-    ([[ids[0],'new start'],[ids.at(-1)!,'new target']] as [number,string][]).forEach(([i,t],k)=>{const x=P[i][0]+12,y=P[i][1]+(k?-12:20);cx.strokeText(t,x,y);cx.fillStyle='#fff';cx.fillText(t,x,y)});
+    cx.font="600 15px 'Inter Variable',sans-serif";cx.lineWidth=4;cx.strokeStyle='#f4f6f9';
+    ([[ids[0],'new start'],[ids.at(-1)!,'new target']] as [number,string][]).forEach(([i,t],k)=>{const x=P[i][0]+12,y=P[i][1]+(k?-12:20);cx.strokeText(t,x,y);cx.fillStyle='#0f141a';cx.fillText(t,x,y)});
   }
 }
 function setRound(r:number){round=r;path=[];cnt.textContent=`${NUM[r][0]} viewpoints and ${NUM[r][1]} moves so far.`;draw()}

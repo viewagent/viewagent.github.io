@@ -20,9 +20,9 @@ function drawMap(){
   const w=Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2,s=.19*w;
   map.setAttribute('viewBox',`${cx-w*.59} ${cy-w/2} ${w*1.18} ${w*1.18}`);
   const n=Math.min(t,pts.length-1),vis=pts.slice(0,n+1);
-  map.innerHTML=`<image href="/episodes/${E.id}/top.webp" width="1" height="1"/>`+wedge(E.target,s,'#ff6a3c')+
-   `<polyline points="${vis.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#fff" stroke-width="${.016*w}" stroke-linejoin="round" stroke-linecap="round"/>`+
-   vis.slice(0,-1).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${.016*w}" fill="#fff"/>`).join('')+(t===run().steps.length-1&&run().ok?wedge(E.target,s,'#ff6a3c',1.4):wedge(vis[n],s,'#5f80ff',1.4));
+  map.innerHTML=`<image href="/episodes/${E.id}/top.webp" width="1" height="1"/>`+wedge(E.target,s,'#d6603a')+
+   `<polyline points="${vis.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#0f141a" stroke-width="${.016*w}" stroke-linejoin="round" stroke-linecap="round"/>`+
+   vis.slice(0,-1).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${.02*w}" fill="#0f141a"/>`).join('')+(t===run().steps.length-1&&run().ok?wedge(E.target,s,'#d6603a',1.4):wedge(vis[n],s,'#187287',1.4));
 }
 function show(){
   const R=run(),s=R.steps[t],last=t===R.steps.length-1;

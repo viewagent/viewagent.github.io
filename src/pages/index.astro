@@ -1,19 +1,38 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
+import Demo from '../components/Demo.astro';
 import Tasks from '../components/Tasks.astro';
 import Gap from '../components/Gap.astro';
 import Method from '../components/Method.astro';
 import Results from '../components/Results.astro';
 import End from '../components/End.astro';
+const toc=[['demo','Replays'],['tasks','Benchmark'],['gap','Planning gap'],['method','Method'],['results','Results'],['resources','Models and data'],['cite','Cite']];
 ---
 <Layout>
   <Hero />
-  <main>
-    <Tasks />
-    <Gap />
-    <Method />
-    <Results />
-  </main>
-  <End />
+  <div class="wrap page">
+    <main>
+      <Demo />
+      <Tasks />
+      <Gap />
+      <Method />
+      <Results />
+      <End />
+    </main>
+    <nav class="toc" aria-label="On this page"><p>On this page</p>{toc.map(([i,n])=><a href={'#'+i}>{n}</a>)}</nav>
+  </div>
+  <footer><div class="wrap"><p>ViewAgent, from the <a href="https://www.mll.lab.northwestern.edu/">MLL Lab at Northwestern University</a></p><p><a href="mailto:kangruiwang.cs@gmail.com,manling.li@northwestern.edu?subject=ViewSuite">Email the authors</a><a href="https://github.com/mll-lab-nu/ViewAgent">GitHub</a></p></div></footer>
 </Layout>
+<script>
+const as=[...document.querySelectorAll<HTMLAnchorElement>('.toc a')],ss=as.map(a=>document.querySelector<HTMLElement>(a.hash)!);
+const spy=()=>{let k=-1;ss.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});if(k>=0&&innerHeight+scrollY>document.body.scrollHeight-40)k=ss.length-1;as.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+addEventListener('scroll',spy,{passive:true});spy();
+</script>
+<style>
+.toc{position:sticky;top:96px;margin-top:92px;display:grid;gap:9px;font-size:.9rem}
+.toc p{font-weight:640;color:#69727f}.toc a{color:var(--ink)}.toc a:hover,.toc a[aria-current]{color:var(--start)}.toc a[aria-current]{font-weight:600}
+footer{margin-top:88px;background:var(--panel);border-top:1px solid var(--line);font-size:.92rem;color:var(--slate)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;padding-block:26px}footer p+p{display:flex;gap:24px}
+@media(max-width:1180px){.toc{display:none}}
+</style>
