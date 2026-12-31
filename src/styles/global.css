@@ -42,4 +42,5 @@ thead th{font-weight:600;background:var(--panel);border-top:0}
 details summary{cursor:pointer;font-weight:560;color:var(--start);padding:12px 0;width:fit-content}
 @media(max-width:1180px){.page{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.seg button{padding:7px 11px;font-size:.84rem}}
+@media(max-width:380px){.seg button{padding:7px 8px;font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
