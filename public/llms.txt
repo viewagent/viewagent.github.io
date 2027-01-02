@@ -1,6 +1,6 @@
-# ViewAgent and ViewSuite: VLMs Control the View (ICLR 2027)
+# ViewAgent and ViewSuite: Planning with the Views (ICLR 2027)
 
-> "VLMs Control the View: Learning to Plan Camera Movements through Self-Exploration" studies view planning: choosing camera movements from visual feedback to find a target view and report its 6-DoF pose. It introduces the ViewSuite benchmark and View Graph Distillation, a training method that learns from the model's own exploration. Authors: Kangrui Wang, Linjie Li, Zhengyuan Yang, Shiqi Chen, Zihan Wang, Li Fei-Fei, Jiajun Wu, Leonidas Guibas, Lijuan Wang, Manling Li (Northwestern University, University of Washington, Microsoft, University of Oxford, Stanford University). An earlier arXiv version was titled "Planning with the Views" and reports a different setup and different numbers; the values below follow the ICLR 2027 camera-ready.
+> "Planning with the Views" studies view planning: choosing camera movements from visual feedback to find a target view and report its 6-DoF pose. It introduces the ViewSuite benchmark and View Graph Distillation, a training method that learns from the model's own exploration. Authors: Kangrui Wang, Linjie Li, Zhengyuan Yang, Shiqi Chen, Zihan Wang, Li Fei-Fei, Jiajun Wu, Leonidas Guibas, Lijuan Wang, Manling Li (Northwestern University, University of Washington, Microsoft, University of Oxford, Stanford University). An earlier arXiv version reports a different setup and different numbers; the values below follow the ICLR 2027 camera-ready.
 
 Key facts:
 - ViewSuite: 244 real ScanNet scenes, 4,327 view pairs, 12,981 task instances, scene-disjoint splits, 530 test pairs. Three tasks on the same pairs: Path-to-View (P2V), View-to-Path (V2P) and Interactive View Planning (IVP).

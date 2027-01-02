@@ -1,6 +1,6 @@
 # viewagent.github.io
 
-Project page for "VLMs Control the View: Learning to Plan Camera Movements through Self-Exploration" (ICLR 2027).
+Project page for "Planning with the Views" (ICLR 2027).
 
 - Live site: https://viewagent.github.io/
 - Paper: https://arxiv.org/abs/2605.29563

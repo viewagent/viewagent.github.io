@@ -18,8 +18,7 @@ const cols=[0,1,2,3,4].map(c=>[0,1,2,3,4,5].map(r=>(r*5+c+(r>3?2:0))%20));
   <div class="wall" aria-hidden="true"><div>{cols.map(c=><div>{c.map(i=><img src={`/wall/${i}.webp`} alt="" width="384" height="288" />)}</div>)}</div></div>
   <div class="wrap">
     <div class="copy">
-      <h1>VLMs Control the View</h1>
-      <p class="tagline">Learning to Plan Camera Movements through Self-Exploration</p>
+      <h1>Planning with the Views</h1>
       <p class="pitch">Show a model a photo taken somewhere in a room, and let it move the camera until it finds the spot. The best model we evaluated succeeds in 24.0% of episodes. Ours starts at 0.4% and reaches 55.8% by learning from its own exploration.</p>
       <div class="links">
         <a class="btn main" href="https://arxiv.org/abs/2605.29563">Read the paper</a>
@@ -44,8 +43,7 @@ nav ul a,.gh{color:var(--slate)}nav ul a:hover,.gh:hover{color:var(--ink)}
 .hero>.wrap{position:relative;padding-block:clamp(52px,7vw,96px) clamp(48px,6vw,80px)}
 .copy{max-width:600px}
 h1{font-size:clamp(3rem,6.3vw,5.4rem);font-weight:800;line-height:.95;letter-spacing:-.05em}
-.tagline{font-family:var(--display);font-size:clamp(1.25rem,2.1vw,1.7rem);font-weight:700;line-height:1.2;letter-spacing:-.025em;color:var(--target-ink);margin-top:22px;text-wrap:balance}
-.pitch{margin-top:14px;max-width:54ch;color:var(--slate);font-size:1.08rem}
+.pitch{margin-top:22px;max-width:54ch;color:var(--slate);font-size:1.08rem}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .authors{margin-top:30px;font-size:.95rem;line-height:1.65}.authors a{color:var(--ink);font-weight:520}.authors a:hover{color:var(--target-ink)}
 sup{font-size:.68em;line-height:0;margin-left:1px}
